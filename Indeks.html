@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teori Bilangan Bulat - PKBM Maritim</title>
+    <!-- Memuat Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Memuat Google Fonts yang ramah anak (Fredoka & Nunito) -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Konfigurasi Kustom Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Fredoka', 'sans-serif'],
+                        'body': ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        'ocean-dark': '#0c4a6e',
+                        'ocean-mid': '#0284c7',
+                        'ocean-light': '#e0f2fe',
+                        'coral': '#f97316',
+                        'sand': '#fef3c7',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Styling tambahan untuk animasi dan drag-and-drop */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Styling khusus untuk elemen yang bisa digeser (Drag & Drop) */
+        .draggable-item {
+            cursor: grab;
+            transition: transform 0.2s, box-shadow 0.2s;
+            user-select: none;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+            transform: scale(1.08);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+        .drop-zone {
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .drop-zone.drag-over {
+            background-color: #bae6fd;
+            border-color: #0284c7;
+            transform: scale(1.02);
+        }
+        /* Ombak dekorasi header */
+        .wave-bg {
+            background: linear-gradient(135deg, #0369a1 0%, #0ea5e9 100%);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- HEADER & JUDUL UTAMA -->
+    <header class="wave-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-3">
+                <div class="flex items-center gap-3">
+                    <!-- Ikon Kapal / Jangkar Inline SVG -->
+                    <div class="bg-white/20 p-2.5 rounded-2xl backdrop-blur-sm">
+                        <svg class="w-9 h-9 text-yellow-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 009-9H3a9 9 0 009 9zM12 3v18M5 12h14M12 3a2 2 0 100 4 2 2 0 000-4z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-bold tracking-wide leading-tight">Teori Bilangan Bulat</h1>
+                        <p class="text-sky-100 text-sm md:text-base font-semibold">PKBM Maritim • Paket B (Fase B) Kelas 7</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-2 bg-ocean-dark/40 px-4 py-2 rounded-full border border-sky-300/30">
+                    <span class="text-xl">👋</span>
+                    <span class="text-sm font-bold text-sky-50">Selamat Belajar, Sahabat Maritim!</span>
+                </div>
+            </div>
+
+            <!-- NAVIGASI TAB SPA (6 Menu Ramah Anak) -->
+            <nav class="mt-4 flex flex-wrap justify-center md:justify-start gap-2" aria-label="Navigasi Utama">
+                <button onclick="switchTab('home')" id="btn-home" class="nav-btn active-btn bg-white text-ocean-dark font-display font-bold px-4 py-2.5 rounded-xl shadow-md transition-all hover:scale-105 flex items-center gap-2 text-base md:text-lg">
+                    <span>🏠</span> Home
+                </button>
+                <button onclick="switchTab('tujuan')" id="btn-tujuan" class="nav-btn bg-ocean-dark/30 text-white hover:bg-white/20 font-display font-bold px-4 py-2.5 rounded-xl transition-all hover:scale-105 flex items-center gap-2 text-base md:text-lg">
+                    <span>🎯</span> Tujuan
+                </button>
+                <button onclick="switchTab('materi')" id="btn-materi" class="nav-btn bg-ocean-dark/30 text-white hover:bg-white/20 font-display font-bold px-4 py-2.5 rounded-xl transition-all hover:scale-105 flex items-center gap-2 text-base md:text-lg">
+                    <span>📘</span> Materi
+                </button>
+                <button onclick="switchTab('kuis')" id="btn-kuis" class="nav-btn bg-ocean-dark/30 text-white hover:bg-white/20 font-display font-bold px-4 py-2.5 rounded-xl transition-all hover:scale-105 flex items-center gap-2 text-base md:text-lg">
+                    <span>📝</span> Kuis Interaktif
+                </button>
+                <button onclick="switchTab('dragdrop')" id="btn-dragdrop" class="nav-btn bg-ocean-dark/30 text-white hover:bg-white/20 font-display font-bold px-4 py-2.5 rounded-xl transition-all hover:scale-105 flex items-center gap-2 text-base md:text-lg">
+                    <span>🧩</span> Drag & Drop
+                </button>
+                <button onclick="switchTab('tentang')" id="btn-tentang" class="nav-btn bg-ocean-dark/30 text-white hover:bg-white/20 font-display font-bold px-4 py-2.5 rounded-xl transition-all hover:scale-105 flex items-center gap-2 text-base md:text-lg">
+                    <span>👩‍🏫</span> Tentang
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8">
+
+        <!-- ============================================== -->
+        <!-- TAB 1: HOME                                    -->
+        <!-- ============================================== -->
+        <section id="tab-home" class="tab-content active">
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-10 border-4 border-sky-100 text-center relative overflow-hidden">
+                <div class="inline-block bg-sand text-amber-800 font-bold px-5 py-2 rounded-full text-base md:text-lg mb-5 border border-amber-200">
+                    ⛵ Ayo Berlayar Menjelajahi Dunia Angka!
+                </div>
+                <h2 class="text-3xl md:text-5xl font-bold text-ocean-dark mb-4 leading-tight">
+                    Selamat Datang di Petualangan <br><span class="text-ocean-mid">Bilangan Bulat</span>
+                </h2>
+                <p class="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
+                    Halo siswa hebat <strong>PAKET B PKBM Maritim</strong>! Di sini kita akan belajar membaca, menulis, membandingkan, serta menghitung bilangan bulat dengan cara yang seru dan mudah dipahami.
+                </p>
+
+                <!-- Kartu Fitur Utama -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8 text-left">
+                    <div class="bg-sky-50 p-5 rounded-2xl border-2 border-sky-100 hover:border-ocean-mid transition">
+                        <div class="text-4xl mb-3">🌊</div>
+                        <h3 class="text-xl font-bold text-ocean-dark mb-1">Permukaan & Bawah Laut</h3>
+                        <p class="text-base text-slate-600">Belajar bilangan positif (di atas laut) dan negatif (di bawah laut).</p>
+                    </div>
+                    <div class="bg-orange-50 p-5 rounded-2xl border-2 border-orange-100 hover:border-coral transition">
+                        <div class="text-4xl mb-3">🧮</div>
+                        <h3 class="text-xl font-bold text-orange-800 mb-1">Operasi Hitung Seru</h3>
+                        <p class="text-base text-slate-600">Pahami tambah, kurang, kali, dan bagi dengan garis bilangan interaktif.</p>
+                    </div>
+                    <div class="bg-emerald-50 p-5 rounded-2xl border-2 border-emerald-100 hover:border-emerald-500 transition">
+                        <div class="text-4xl mb-3">🏆</div>
+                        <h3 class="text-xl font-bold text-emerald-800 mb-1">Kuis & Permainan</h3>
+                        <p class="text-base text-slate-600">Uji kemampuanmu lewat kuis pilihan ganda dan permainan Drag & Drop.</p>
+                    </div>
+                </div>
+
+                <button onclick="switchTab('materi')" class="bg-coral hover:bg-orange-600 text-white font-display text-xl md:text-2xl font-bold px-8 py-4 rounded-2xl shadow-lg transform transition hover:scale-105 active:scale-95">
+                    Mulai Belajar Sekarang 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 2: TUJUAN PEMBELAJARAN                     -->
+        <!-- ============================================== -->
+        <section id="tab-tujuan" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-10 border-4 border-sky-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="text-4xl">🎯</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-ocean-dark">Tujuan Pembelajaran</h2>
+                </div>
+                <p class="text-lg md:text-xl text-slate-600 mb-6">
+                    Setelah mempelajari media pembelajaran ini, kamu diharapkan mampu:
+                </p>
+
+                <div class="space-y-4">
+                    <div class="flex items-start gap-4 bg-sky-50 p-5 rounded-2xl border-l-8 border-ocean-mid">
+                        <span class="bg-ocean-mid text-white font-bold rounded-full w-9 h-9 flex items-center justify-center shrink-0 text-lg">1</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-ocean-dark">Membaca & Menulis Bilangan Bulat</h3>
+                            <p class="text-lg text-slate-700">Mampu mengenal bilangan bulat positif, nol, dan bilangan bulat negatif beserta simbolnya dengan benar.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 bg-amber-50 p-5 rounded-2xl border-l-8 border-amber-500">
+                        <span class="bg-amber-500 text-white font-bold rounded-full w-9 h-9 flex items-center justify-center shrink-0 text-lg">2</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-amber-900">Membandingkan & Mengurutkan</h3>
+                            <p class="text-lg text-slate-700">Mampu membandingkan mana bilangan yang lebih besar atau lebih kecil menggunakan garis bilangan.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 bg-emerald-50 p-5 rounded-2xl border-l-8 border-emerald-500">
+                        <span class="bg-emerald-500 text-white font-bold rounded-full w-9 h-9 flex items-center justify-center shrink-0 text-lg">3</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-emerald-900">Melakukan Operasi Hitung</h3>
+                            <p class="text-lg text-slate-700">Mampu menghitung penjumlahan, pengurangan, perkalian, dan pembagian bilangan bulat.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4 bg-purple-50 p-5 rounded-2xl border-l-8 border-purple-500">
+                        <span class="bg-purple-500 text-white font-bold rounded-full w-9 h-9 flex items-center justify-center shrink-0 text-lg">4</span>
+                        <div>
+                            <h3 class="text-xl font-bold text-purple-900">Menyelesaikan Masalah Sehari-hari</h3>
+                            <p class="text-lg text-slate-700">Mampu menggunakan bilangan bulat untuk memecahkan cerita sehari-hari (seperti kedalaman laut, suhu, dan untung/rugi).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 3: MATERI                                  -->
+        <!-- ============================================== -->
+        <section id="tab-materi" class="tab-content space-y-6">
+            <!-- Bagian 1: Pengertian -->
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 border-4 border-sky-100">
+                <h2 class="text-2xl md:text-3xl font-bold text-ocean-dark mb-4 flex items-center gap-2">
+                    <span>1️⃣</span> Apa Itu Bilangan Bulat?
+                </h2>
+                <p class="text-lg md:text-xl text-slate-700 leading-relaxed mb-4">
+                    <strong>Bilangan bulat</strong> terdiri dari tiga kelompok besar yang sering kita temui di laut maupun di darat:
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                    <div class="bg-rose-50 border-2 border-rose-200 p-4 rounded-2xl">
+                        <div class="text-3xl mb-1">🐢⬇️</div>
+                        <h3 class="text-xl font-bold text-rose-700">Bilangan Negatif (-)</h3>
+                        <p class="text-lg text-slate-700 mt-1">Contoh: <strong>-1, -2, -3, ...</strong></p>
+                        <p class="text-sm text-slate-500 mt-1">(Di bawah permukaan laut / Suhu beku)</p>
+                    </div>
+                    <div class="bg-slate-100 border-2 border-slate-300 p-4 rounded-2xl">
+                        <div class="text-3xl mb-1">🌊⚓</div>
+                        <h3 class="text-xl font-bold text-slate-800">Bilangan Nol (0)</h3>
+                        <p class="text-lg text-slate-700 mt-1">Angka: <strong>0</strong></p>
+                        <p class="text-sm text-slate-500 mt-1">(Tepat di permukaan air laut)</p>
+                    </div>
+                    <div class="bg-emerald-50 border-2 border-emerald-200 p-4 rounded-2xl">
+                        <div class="text-3xl mb-1">🦅⬆️</div>
+                        <h3 class="text-xl font-bold text-emerald-700">Bilangan Positif (+)</h3>
+                        <p class="text-lg text-slate-700 mt-1">Contoh: <strong>1, 2, 3, ...</strong></p>
+                        <p class="text-sm text-slate-500 mt-1">(Di atas permukaan laut / Ketinggian)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian 2: Simulasi Garis Bilangan Interaktif -->
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 border-4 border-sky-100">
+                <h2 class="text-2xl md:text-3xl font-bold text-ocean-dark mb-2 flex items-center gap-2">
+                    <span>2️⃣</span> Simulasi Garis Bilangan Interaktif
+                </h2>
+                <p class="text-lg text-slate-600 mb-6">
+                    Geser tombol di bawah untuk memindahkan <strong>Kapal Selam</strong>! Ingat: semakin ke <strong>kanan</strong> nilainya semakin <strong>BESAR</strong>, semakin ke <strong>kiri</strong> nilainya semakin <strong>KECIL</strong>.
+                </p>
+
+                <!-- Visual Garis Bilangan -->
+                <div class="bg-sky-50 p-6 rounded-2xl border-2 border-sky-200 overflow-x-auto">
+                    <div class="flex justify-between items-center min-w-[520px] mb-2 px-2">
+                        <span class="text-rose-600 font-bold text-base">⬅️ Semakin Kecil</span>
+                        <span class="text-emerald-600 font-bold text-base">Semakin Besar ➡️</span>
+                    </div>
+                    <div id="number-line-container" class="flex justify-between items-center min-w-[520px] relative py-8">
+                        <!-- Garis tengah -->
+                        <div class="absolute left-0 right-0 h-2 bg-ocean-dark rounded-full top-1/2 -translate-y-1/2 z-0"></div>
+                        <!-- Titik-titik angka akan di-generate oleh JavaScript -->
+                    </div>
+                    <div class="text-center mt-4">
+                        <span class="inline-block bg-ocean-dark text-white text-xl font-bold px-6 py-2 rounded-full">
+                            Posisi Kapal Sekarang: <span id="current-pos-display" class="text-yellow-300 text-2xl">0</span>
+                        </span>
+                        <p id="pos-description" class="text-lg text-slate-700 font-semibold mt-3">
+                            Berada tepat di permukaan laut (Nol).
+                        </p>
+                    </div>
+                    <!-- Tombol kontrol -->
+                    <div class="flex justify-center gap-4 mt-5">
+                        <button onclick="moveShip(-1)" class="bg-rose-500 hover:bg-rose-600 text-white font-bold text-xl px-6 py-3 rounded-xl shadow active:scale-95 transition">
+                            ⬅️ Mundur (-1)
+                        </button>
+                        <button onclick="resetShip()" class="bg-slate-500 hover:bg-slate-600 text-white font-bold text-xl px-5 py-3 rounded-xl shadow active:scale-95 transition">
+                            Reset (0)
+                        </button>
+                        <button onclick="moveShip(1)" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xl px-6 py-3 rounded-xl shadow active:scale-95 transition">
+                            Maju (+1) ➡️
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian 3: Aturan Operasi Hitung -->
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8 border-4 border-sky-100">
+                <h2 class="text-2xl md:text-3xl font-bold text-ocean-dark mb-4 flex items-center gap-2">
+                    <span>3️⃣</span> Aturan Mudah Operasi Hitung
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-lg">
+                    <div class="bg-blue-50 p-5 rounded-2xl border-2 border-blue-100">
+                        <h3 class="font-bold text-xl text-blue-900 mb-2">➕ Penjumlahan & Pengurangan</h3>
+                        <ul class="space-y-2 text-slate-700">
+                            <li>• Jika tandanya <strong>sama</strong>, jumlahkan lalu ikuti tandanya.<br><span class="text-blue-700 font-bold">Contoh: -3 + (-2) = -5</span></li>
+                            <li>• Jika tandanya <strong>beda</strong>, cari selisihnya lalu ikuti tanda angka terbesar.<br><span class="text-blue-700 font-bold">Contoh: -6 + 4 = -2</span></li>
+                        </ul>
+                    </div>
+                    <div class="bg-amber-50 p-5 rounded-2xl border-2 border-amber-100">
+                        <h3 class="font-bold text-xl text-amber-900 mb-2">✖️ Perkalian & Pembagian</h3>
+                        <ul class="space-y-2 text-slate-700">
+                            <li>• (+) dikali/dibagi (+) = <strong>(+) Positif</strong></li>
+                            <li>• (-) dikali/dibagi (-) = <strong>(+) Positif</strong></li>
+                            <li>• (+) dikali/dibagi (-) = <strong>(-) Negatif</strong></li>
+                            <li>• (-) dikali/dibagi (+) = <strong>(-) Negatif</strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 4: KUIS INTERAKTIF                         -->
+        <!-- ============================================== -->
+        <section id="tab-kuis" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-10 border-4 border-sky-100">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-3">
+                    <h2 class="text-3xl font-bold text-ocean-dark flex items-center gap-2">
+                        <span>📝</span> Kuis Interaktif
+                    </h2>
+                    <span id="quiz-progress" class="bg-sky-100 text-ocean-dark font-bold px-4 py-2 rounded-full text-lg">
+                        Soal 1 dari 5
+                    </span>
+                </div>
+
+                <!-- Kotak Soal -->
+                <div id="quiz-box">
+                    <div class="bg-sky-50 border-2 border-sky-200 p-6 rounded-2xl mb-6">
+                        <p id="quiz-question" class="text-xl md:text-2xl font-bold text-slate-800 leading-relaxed">
+                            Memuat pertanyaan...
+                        </p>
+                    </div>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="quiz-options" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <!-- Tombol opsi akan di-render oleh JavaScript -->
+                    </div>
+
+                    <!-- Feedback Jawaban -->
+                    <div id="quiz-feedback" class="hidden p-4 rounded-2xl text-lg font-bold mb-5 text-center"></div>
+
+                    <div class="text-right">
+                        <button id="next-quiz-btn" onclick="nextQuestion()" class="hidden bg-ocean-mid hover:bg-ocean-dark text-white font-bold text-xl px-8 py-3 rounded-xl shadow transition">
+                            Soal Berikutnya ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Layar Hasil Akhir Kuis -->
+                <div id="quiz-result" class="hidden text-center py-6">
+                    <div class="text-6xl mb-4" id="result-emoji">🎉</div>
+                    <h3 class="text-3xl font-bold text-ocean-dark mb-2">Kuis Selesai!</h3>
+                    <p class="text-xl text-slate-600 mb-6">Skor kamu adalah:</p>
+                    <div class="inline-block bg-ocean-light border-4 border-ocean-mid text-ocean-dark font-display text-5xl font-bold px-10 py-6 rounded-3xl mb-6">
+                        <span id="final-score">0</span> / 100
+                    </div>
+                    <p id="result-message" class="text-xl font-bold text-emerald-700 mb-8"></p>
+                    <button onclick="restartQuiz()" class="bg-coral hover:bg-orange-600 text-white font-bold text-xl px-8 py-4 rounded-2xl shadow-lg transition hover:scale-105">
+                        🔄 Coba Lagi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 5: DRAG AND DROP                           -->
+        <!-- ============================================== -->
+        <section id="tab-dragdrop" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-10 border-4 border-sky-100">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl font-bold text-ocean-dark flex justify-center items-center gap-2 mb-2">
+                        <span>🧩</span> Permainan Drag & Drop
+                    </h2>
+                    <p class="text-lg md:text-xl text-slate-600">
+                        Tarik (atau sentuh & klik) setiap kartu angka ke dalam kotak yang benar: <strong>Bilangan Negatif</strong>, <strong>Nol</strong>, atau <strong>Bilangan Positif</strong>!
+                    </p>
+                </div>
+
+                <!-- Area Bank Kartu Angka -->
+                <div class="bg-slate-100 p-5 rounded-2xl border-2 border-slate-200 mb-8">
+                    <h3 class="text-lg font-bold text-slate-700 mb-3 text-center">📦 Kartu Angka (Tarik ke bawah)</h3>
+                    <div id="drag-items-pool" class="flex flex-wrap justify-center gap-4 min-h-[70px]">
+                        <!-- Kartu angka di-generate oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- 3 Kotak Tujuan (Drop Zones) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+                    <!-- Zona Negatif -->
+                    <div class="drop-zone bg-rose-50 border-4 border-dashed border-rose-300 rounded-2xl p-5 min-h-[180px] flex flex-col items-center"
+                         data-category="negatif" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event)">
+                        <div class="text-3xl mb-1">🐢⬇️</div>
+                        <h3 class="text-xl font-bold text-rose-700 mb-3">Bilangan Negatif (-)</h3>
+                        <div class="zone-content flex flex-wrap justify-center gap-2 w-full"></div>
+                    </div>
+
+                    <!-- Zona Nol -->
+                    <div class="drop-zone bg-slate-100 border-4 border-dashed border-slate-400 rounded-2xl p-5 min-h-[180px] flex flex-col items-center"
+                         data-category="nol" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event)">
+                        <div class="text-3xl mb-1">🌊⚓</div>
+                        <h3 class="text-xl font-bold text-slate-700 mb-3">Bilangan Nol (0)</h3>
+                        <div class="zone-content flex flex-wrap justify-center gap-2 w-full"></div>
+                    </div>
+
+                    <!-- Zona Positif -->
+                    <div class="drop-zone bg-emerald-50 border-4 border-dashed border-emerald-300 rounded-2xl p-5 min-h-[180px] flex flex-col items-center"
+                         data-category="positif" ondragover="allowDrop(event)" ondragleave="leaveDrop(event)" ondrop="handleDrop(event)">
+                        <div class="text-3xl mb-1">🦅⬆️</div>
+                        <h3 class="text-xl font-bold text-emerald-700 mb-3">Bilangan Positif (+)</h3>
+                        <div class="zone-content flex flex-wrap justify-center gap-2 w-full"></div>
+                    </div>
+                </div>
+
+                <!-- Pesan & Tombol Reset Drag and Drop -->
+                <div id="dd-feedback" class="hidden text-center text-xl font-bold p-4 rounded-2xl mb-5"></div>
+                <div class="flex justify-center gap-4">
+                    <button onclick="checkDragDrop()" class="bg-ocean-mid hover:bg-ocean-dark text-white font-bold text-xl px-8 py-3 rounded-xl shadow transition">
+                        ✅ Periksa Jawaban
+                    </button>
+                    <button onclick="initDragDrop()" class="bg-slate-500 hover:bg-slate-600 text-white font-bold text-xl px-6 py-3 rounded-xl shadow transition">
+                        🔄 Ulangi
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- TAB 6: TENTANG                                 -->
+        <!-- ============================================== -->
+        <section id="tab-tentang" class="tab-content">
+            <div class="bg-white rounded-3xl shadow-xl p-6 md:p-10 border-4 border-sky-100 max-w-3xl mx-auto text-center">
+                <div class="w-28 h-28 bg-ocean-light border-4 border-ocean-mid rounded-full flex items-center justify-center mx-auto mb-5 text-5xl shadow-inner">
+                    👩‍🏫
+                </div>
+                <h2 class="text-3xl font-bold text-ocean-dark mb-2">Tentang Pengembang</h2>
+                <p class="text-lg text-slate-500 mb-6">Media Pembelajaran Interaktif Berbasis Web</p>
+
+                <div class="bg-sky-50 rounded-2xl p-6 text-left space-y-4 border-2 border-sky-100 text-lg">
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-sky-200 pb-3">
+                        <span class="font-bold text-ocean-dark">Nama Pengembang</span>
+                        <span class="text-slate-800 font-semibold">Oyon Viskiyatul Jannah</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-sky-200 pb-3">
+                        <span class="font-bold text-ocean-dark">Instansi / Satuan Pendidikan</span>
+                        <span class="text-slate-800 font-semibold">PKBM Maritim</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between border-b border-sky-200 pb-3">
+                        <span class="font-bold text-ocean-dark">Sasaran Pengguna</span>
+                        <span class="text-slate-800 font-semibold">Siswa PAKET B (Fase B) – Kelas 7</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between pb-1">
+                        <span class="font-bold text-ocean-dark">Materi Utama</span>
+                        <span class="text-slate-800 font-semibold">Teori Bilangan Bulat</span>
+                    </div>
+                </div>
+
+                <p class="text-slate-600 text-lg mt-6 leading-relaxed">
+                    Media ini dirancang khusus agar proses belajar matematika terasa lebih menyenangkan, mudah dipahami, dan dekat dengan kehidupan sehari-hari siswa.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-ocean-dark text-sky-100 text-center py-5 mt-10">
+        <p class="text-base font-semibold">
+            © 2026 PKBM Maritim • Dikembangkan oleh Oyon Viskiyatul Jannah
+        </p>
+    </footer>
+
+    <!-- ================================================== -->
+    <!-- SCRIPT JAVASCRIPT                                  -->
+    <!-- ================================================== -->
+    <script>
+        /* ----------------------------------------------------
+           1. NAVIGASI TAB SINGLE PAGE APPLICATION (SPA)
+        ---------------------------------------------------- */
+        function switchTab(tabId) {
+            // Sembunyikan semua konten tab
+            const allContents = document.querySelectorAll('.tab-content');
+            allContents.forEach(content => content.classList.remove('active'));
+
+            // Tampilkan tab yang dipilih
+            const targetContent = document.getElementById('tab-' + tabId);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+
+            // Reset gaya semua tombol navigasi
+            const allButtons = document.querySelectorAll('.nav-btn');
+            allButtons.forEach(btn => {
+                btn.classList.remove('bg-white', 'text-ocean-dark', 'shadow-md');
+                btn.classList.add('bg-ocean-dark/30', 'text-white');
+            });
+
+            // Beri gaya aktif pada tombol yang diklik
+            const activeButton = document.getElementById('btn-' + tabId);
+            if (activeButton) {
+                activeButton.classList.remove('bg-ocean-dark/30', 'text-white');
+                activeButton.classList.add('bg-white', 'text-ocean-dark', 'shadow-md');
+            }
+
+            // Gulir ke atas halaman dengan mulus
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ----------------------------------------------------
+           2. SIMULASI GARIS BILANGAN INTERAKTIF (TAB MATERI)
+        ---------------------------------------------------- */
+        let currentShipPos = 0; // Posisi awal kapal di angka 0
+        const minPos = -5;
+        const maxPos = 5;
+
+        function renderNumberLine() {
+            const container = document.getElementById('number-line-container');
+            // Bersihkan titik lama (kecuali garis horizontal tengah)
+            container.innerHTML = '<div class="absolute left-0 right-0 h-2 bg-ocean-dark rounded-full top-1/2 -translate-y-1/2 z-0"></div>';
+
+            for (let i = minPos; i <= maxPos; i++) {
+                const pointWrapper = document.createElement('div');
+                pointWrapper.className = 'relative z-10 flex flex-col items-center cursor-pointer';
+                pointWrapper.onclick = () => { currentShipPos = i; updateShipUI(); };
+
+                // Ikon kapal selam hanya muncul di posisi aktif
+                const shipIcon = document.createElement('div');
+                shipIcon.className = `text-2xl mb-1 h-8 transition-all ${i === currentShipPos ? 'opacity-100 scale-125' : 'opacity-0'}`;
+                shipIcon.innerText = '🚢';
+
+                // Lingkaran titik angka
+                const dot = document.createElement('div');
+                let dotColor = 'bg-slate-400 text-white';
+                if (i < 0) dotColor = 'bg-rose-500 text-white';
+                else if (i > 0) dotColor = 'bg-emerald-500 text-white';
+                else dotColor = 'bg-ocean-dark text-yellow-300';
+
+                dot.className = `w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg shadow-md border-4 border-white ${dotColor} ${i === currentShipPos ? 'ring-4 ring-yellow-400 scale-110' : ''}`;
+                dot.innerText = i;
+
+                pointWrapper.appendChild(shipIcon);
+                pointWrapper.appendChild(dot);
+                container.appendChild(pointWrapper);
+            }
+        }
+
+        function updateShipUI() {
+            renderNumberLine();
+            document.getElementById('current-pos-display').innerText = currentShipPos;
+            const desc = document.getElementById('pos-description');
+            if (currentShipPos < 0) {
+                desc.innerText = `Berada ${Math.abs(currentShipPos)} langkah di kiri nol (Bilangan Bulat Negatif).`;
+                desc.className = 'text-lg text-rose-700 font-bold mt-3';
+            } else if (currentShipPos > 0) {
+                desc.innerText = `Berada ${currentShipPos} langkah di kanan nol (Bilangan Bulat Positif).`;
+                desc.className = 'text-lg text-emerald-700 font-bold mt-3';
+            } else {
+                desc.innerText = 'Berada tepat di permukaan laut (Bilangan Nol).';
+                desc.className = 'text-lg text-slate-700 font-bold mt-3';
+            }
+        }
+
+        function moveShip(step) {
+            const nextPos = currentShipPos + step;
+            if (nextPos >= minPos && nextPos <= maxPos) {
+                currentShipPos = nextPos;
+                updateShipUI();
+            }
+        }
+
+        function resetShip() {
+            currentShipPos = 0;
+            updateShipUI();
+        }
+
+        /* ----------------------------------------------------
+           3. KUIS INTERAKTIF (5 SOAL PILIHAN GANDA)
+        ---------------------------------------------------- */
+        const quizData = [
+            {
+                question: "1. Seorang penyelam berada pada kedalaman 8 meter di bawah permukaan laut. Bilangan bulat yang tepat adalah...",
+                options: ["+8", "-8", "0", "80"],
+                answer: 1, // indeks -8
+                explanation: "Di bawah permukaan laut dinyatakan dengan bilangan negatif (-8)."
+            },
+            {
+                question: "2. Manakah pernyataan perbandingan bilangan bulat di bawah ini yang BENAR?",
+                options: ["-5 > 2", "-1 < -10", "-3 < 1", "0 < -4"],
+                answer: 2, // -3 < 1
+                explanation: "Pada garis bilangan, -3 berada di sebelah kiri 1, sehingga -3 lebih kecil dari 1."
+            },
+            {
+                question: "3. Hasil dari penjumlahan (-6) + 9 adalah...",
+                options: ["3", "-3", "15", "-15"],
+                answer: 0, // 3
+                explanation: "Mulai dari -6 lalu maju 9 langkah ke kanan akan sampai di angka +3."
+            },
+            {
+                question: "4. Hasil dari perkalian (-4) × (-5) adalah...",
+                options: ["-20", "20", "-9", "9"],
+                answer: 1, // 20
+                explanation: "Bilangan negatif dikalikan bilangan negatif hasilnya selalu positif (20)."
+            },
+            {
+                question: "5. Suhu di dalam freezer awalnya -2°C, lalu turun lagi sebesar 4°C. Suhu freezer sekarang adalah...",
+                options: ["2°C", "-2°C", "6°C", "-6°C"],
+                answer: 3, // -6°C
+                explanation: "(-2) - 4 = -6°C. Semakin turun berarti bergeser ke kiri pada garis bilangan."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = false;
+
+        function loadQuestion() {
+            answered = false;
+            const q = quizData[currentQuestionIndex];
+            document.getElementById('quiz-progress').innerText = `Soal ${currentQuestionIndex + 1} dari ${quizData.length}`;
+            document.getElementById('quiz-question').innerText = q.question;
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('next-quiz-btn').classList.add('hidden');
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn bg-white border-2 border-sky-200 hover:border-ocean-mid hover:bg-sky-50 text-slate-800 font-bold text-xl py-4 px-5 rounded-2xl text-left transition shadow-sm';
+                btn.innerText = `${String.fromCharCode(65 + idx)}.  ${optText}`;
+                btn.onclick = () => selectAnswer(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selectedIdx, selectedBtn) {
+            if (answered) return; // Cegah klik ganda
+            answered = true;
+
+            const q = quizData[currentQuestionIndex];
+            const feedback = document.getElementById('quiz-feedback');
+            const allOptionBtns = document.querySelectorAll('.option-btn');
+
+            allOptionBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.className = 'option-btn bg-emerald-100 border-2 border-emerald-500 text-emerald-900 font-bold text-xl py-4 px-5 rounded-2xl text-left';
+                }
+            });
+
+            if (selectedIdx === q.answer) {
+                score += 20;
+                feedback.innerText = `✅ Benar sekali! ${q.explanation}`;
+                feedback.className = 'p-4 rounded-2xl text-lg font-bold mb-5 text-center bg-emerald-100 text-emerald-800 border-2 border-emerald-300';
+            } else {
+                selectedBtn.className = 'option-btn bg-rose-100 border-2 border-rose-500 text-rose-900 font-bold text-xl py-4 px-5 rounded-2xl text-left';
+                feedback.innerText = `❌ Kurang tepat. ${q.explanation}`;
+                feedback.className = 'p-4 rounded-2xl text-lg font-bold mb-5 text-center bg-rose-100 text-rose-800 border-2 border-rose-300';
+            }
+
+            feedback.classList.remove('hidden');
+            document.getElementById('next-quiz-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-box').classList.add('hidden');
+            document.getElementById('quiz-progress').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+
+            const msg = document.getElementById('result-message');
+            const emoji = document.getElementById('result-emoji');
+            if (score === 100) {
+                emoji.innerText = '🏆';
+                msg.innerText = 'Luar biasa! Kamu menguasai Teori Bilangan Bulat dengan sempurna!';
+            } else if (score >= 60) {
+                emoji.innerText = '🎉';
+                msg.innerText = 'Kerja bagus! Terus berlatih agar nilaimu semakin tinggi.';
+            } else {
+                emoji.innerText = '💪';
+                msg.innerText = 'Jangan menyerah! Baca kembali bagian Materi lalu coba lagi ya.';
+            }
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('quiz-box').classList.remove('hidden');
+            document.getElementById('quiz-progress').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            loadQuestion();
+        }
+
+        /* ----------------------------------------------------
+           4. PERMAINAN DRAG AND DROP (PENGELOMPOKAN ANGKA)
+        ---------------------------------------------------- */
+        const ddItemsData = [
+            { id: 'card-1', value: '-7', category: 'negatif' },
+            { id: 'card-2', value: '5', category: 'positif' },
+            { id: 'card-3', value: '0', category: 'nol' },
+            { id: 'card-4', value: '-12', category: 'negatif' },
+            { id: 'card-5', value: '+9', category: 'positif' },
+            { id: 'card-6', value: '-1', category: 'negatif' }
+        ];
+
+        function initDragDrop() {
+            const pool = document.getElementById('drag-items-pool');
+            pool.innerHTML = '';
+            document.getElementById('dd-feedback').classList.add('hidden');
+
+            // Kosongkan semua zona
+            document.querySelectorAll('.zone-content').forEach(z => z.innerHTML = '');
+
+            // Acak urutan kartu
+            const shuffled = [...ddItemsData].sort(() => Math.random() - 0.5);
+            shuffled.forEach(item => {
+                const card = document.createElement('div');
+                card.id = item.id;
+                card.draggable = true;
+                card.dataset.category = item.category;
+                card.className = 'draggable-item bg-ocean-mid text-white font-display font-bold text-2xl px-6 py-3 rounded-2xl shadow-md border-2 border-white';
+                card.innerText = item.value;
+
+                // Event Drag standar
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', card.id);
+                });
+
+                pool.appendChild(card);
+            });
+        }
+
+        function allowDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+
+        function leaveDrop(e) {
+            e.currentTarget.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            const zone = e.currentTarget;
+            zone.classList.remove('drag-over');
+
+            const cardId = e.dataTransfer.getData('text/plain');
+            const card = document.getElementById(cardId);
+            if (card) {
+                zone.querySelector('.zone-content').appendChild(card);
+            }
+        }
+
+        function checkDragDrop() {
+            const pool = document.getElementById('drag-items-pool');
+            const feedback = document.getElementById('dd-feedback');
+
+            if (pool.children.length > 0) {
+                feedback.innerText = '⚠️ Masih ada kartu yang belum dimasukkan ke kotak!';
+                feedback.className = 'text-center text-xl font-bold p-4 rounded-2xl mb-5 bg-amber-100 text-amber-800 border-2 border-amber-300';
+                feedback.classList.remove('hidden');
+                return;
+            }
+
+            let correctCount = 0;
+            const zones = document.querySelectorAll('.drop-zone');
+            zones.forEach(zone => {
+                const expectedCategory = zone.dataset.category;
+                const cards = zone.querySelectorAll('.draggable-item');
+                cards.forEach(card => {
+                    if (card.dataset.category === expectedCategory) {
+                        correctCount++;
+                        card.classList.remove('bg-ocean-mid', 'bg-rose-500');
+                        card.classList.add('bg-emerald-500');
+                    } else {
+                        card.classList.remove('bg-ocean-mid', 'bg-emerald-500');
+                        card.classList.add('bg-rose-500');
+                    }
+                });
+            });
+
+            if (correctCount === ddItemsData.length) {
+                feedback.innerText = '🎉 Hebat! Semua kartu bilangan bulat berada di kotak yang BENAR!';
+                feedback.className = 'text-center text-xl font-bold p-4 rounded-2xl mb-5 bg-emerald-100 text-emerald-800 border-2 border-emerald-300';
+            } else {
+                feedback.innerText = `💡 Ada ${correctCount} dari ${ddItemsData.length} kartu yang benar. Kartu berwarna merah belum tepat, silakan tekan Ulangi!`;
+                feedback.className = 'text-center text-xl font-bold p-4 rounded-2xl mb-5 bg-rose-100 text-rose-800 border-2 border-rose-300';
+            }
+            feedback.classList.remove('hidden');
+        }
+
+        /* ----------------------------------------------------
+           5. INISIALISASI SAAT HALAMAN DIMUAT
+        ---------------------------------------------------- */
+        window.onload = function() {
+            updateShipUI(); // Render garis bilangan
+            loadQuestion(); // Muat soal kuis pertama
+            initDragDrop(); // Siapkan permainan drag and drop
+        };
+    </script>
+</body>
+</html>
